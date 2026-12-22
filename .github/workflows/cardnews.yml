@@ -1,0 +1,145 @@
+# "카드뉴스 주문" 이슈가 등록되면 /cardnew 스킬로 카드뉴스 8장을 만들어
+# 저장소(카드뉴스/output/)에 커밋하고, 이슈에 이미지 댓글을 단 뒤 이슈를 닫는다.
+#
+# 조건: 이슈에 cardnews 라벨이 있고, 작성자가 저장소 소유자·멤버·협업자일 것
+# 필요한 시크릿: CLAUDE_CODE_OAUTH_TOKEN (또는 ANTHROPIC_API_KEY)
+
+name: 카드뉴스 주문 처리
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: cardnews # 주문은 한 번에 하나씩 처리 (푸시 충돌 방지)
+  cancel-in-progress: false
+
+jobs:
+  make:
+    if: |
+      contains(github.event.issue.labels.*.name, 'cardnews') &&
+      (github.event.action == 'opened' || github.event.label.name == 'cardnews') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: 주문 내용 읽기
+        id: order
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 - <<'EOF'
+          import os, re
+          body = os.environ.get("BODY") or ""
+          def field(label):
+              m = re.search(r"###\s*" + label + r"[^\n]*\n+(.*?)(?=\n###\s|\Z)", body, re.S)
+              v = (m.group(1).strip() if m else "")
+              return "" if v in ("_No response_", "") else v
+          topic = field("주제") or re.sub(r"^\s*\[카드뉴스\]\s*", "", os.environ.get("TITLE", "")).strip()
+          notes = field("요청 사항")
+          topic = topic.splitlines()[0].strip()[:100] if topic else ""
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"topic={topic}\n")
+              f.write("notes<<__END__\n" + notes + "\n__END__\n")
+          print("주제:", topic); print("요청 사항:", notes or "(없음)")
+          EOF
+
+      - name: 주제가 없으면 중단
+        if: steps.order.outputs.topic == ''
+        run: |
+          gh issue comment "$ISSUE" -R "$REPO" --body "주제를 찾지 못했습니다. '주제' 칸을 채워 다시 주문해 주세요."
+          exit 1
+
+      - name: 접수 알림
+        env:
+          TOPIC: ${{ steps.order.outputs.topic }}
+        run: |
+          gh issue comment "$ISSUE" -R "$REPO" --body "🛠️ **카드뉴스 제작을 시작합니다.** 주제: ${TOPIC}
+          자료조사 → 핵심 메시지 → 문구 8장 → 팩트체크 → 디자인 → 이미지 저장 순서로 진행하며 약 10분 걸립니다.
+          [진행 상황 보기](${RUN_URL})"
+
+      - name: 한글 폰트와 Claude Code 설치
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji >/dev/null
+          npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+          claude --version
+
+      - name: /cardnew 실행
+        id: make
+        working-directory: 카드뉴스
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TOPIC: ${{ steps.order.outputs.topic }}
+          NOTES: ${{ steps.order.outputs.notes }}
+        run: |
+          ls -d output/*/ 2>/dev/null | sort > /tmp/before.txt || true
+          prompt="/cardnew ${TOPIC}"
+          if [ -n "$NOTES" ]; then prompt="${prompt}
+          ${NOTES}"; fi
+          claude -p "$prompt" \
+            --model claude-sonnet-5-5 \
+            --max-turns 80 \
+            --allowedTools "Agent,Task,WebSearch,WebFetch,Read,Write,Edit,Bash(date *),Bash(mkdir *),Bash(ls *),Bash(python3 .claude/skills/cardnew/scripts/render_cards.py *)" \
+            --output-format json > /tmp/claude-result.json || true
+          jq -r '.result // "결과 메시지가 없습니다."' /tmp/claude-result.json > /tmp/claude-result.md
+          jq -r '"턴 \(.num_turns // "?")회 · 비용 환산 $\(.total_cost_usd // "?")"' /tmp/claude-result.json || true
+          ls -d output/*/ 2>/dev/null | sort > /tmp/after.txt || true
+          dir=$(comm -13 /tmp/before.txt /tmp/after.txt | tail -1 | sed 's:/$::')
+          echo "결과 폴더: ${dir:-(없음)}"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          n=$(ls "$dir"/card-0*.png 2>/dev/null | wc -l)
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+
+      - name: 결과 커밋·푸시
+        if: steps.make.outputs.count == '8'
+        id: commit
+        env:
+          DIR: 카드뉴스/${{ steps.make.outputs.dir }}
+          TOPIC: ${{ steps.order.outputs.topic }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DIR"
+          git commit -q -m "카드뉴스: ${TOPIC} (#${ISSUE})"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: 이슈에 결과 올리고 닫기
+        if: steps.make.outputs.count == '8'
+        env:
+          DIR: 카드뉴스/${{ steps.make.outputs.dir }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          python3 - <<'EOF'
+          import os, urllib.parse
+          d, sha, repo = os.environ["DIR"], os.environ["SHA"], os.environ["REPO"]
+          raw = lambda f: f"https://raw.githubusercontent.com/{repo}/{sha}/" + urllib.parse.quote(f"{d}/{f}")
+          tree = f"https://github.com/{repo}/tree/{sha}/" + urllib.parse.quote(d)
+          imgs = "\n".join(f'<img src="{raw(f"card-{i:02d}.png")}" width="270">' for i in range(1, 9))
+          summary = open("/tmp/claude-result.md", encoding="utf-8").read().strip()
+          body = (f"✅ **카드뉴스 8장이 완성됐습니다.**\n\n<p>\n{imgs}\n</p>\n\n"
+                  f"📁 [결과 폴더 보기]({tree}) · 자료조사·팩트체크·HTML·PNG 원본이 들어 있습니다.\n\n"
+                  f"<details><summary>제작 요약</summary>\n\n{summary}\n\n</details>")
+          open("/tmp/comment.md", "w", encoding="utf-8").write(body)
+          EOF
+          gh issue comment "$ISSUE" -R "$REPO" --body-file /tmp/comment.md
+          gh issue close "$ISSUE" -R "$REPO" --reason completed
+
+      - name: 실패 알림
+        if: always() && steps.order.outputs.topic != '' && (failure() || steps.make.outputs.count != '8')
+        run: |
+          gh issue comment "$ISSUE" -R "$REPO" --body "❌ **카드뉴스 제작에 실패했습니다.** 이미지 8장을 만들지 못했습니다. [실행 로그 보기](${RUN_URL})
+          라벨 \`cardnews\`를 뗐다가 다시 붙이면 재시도합니다."

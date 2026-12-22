@@ -1,0 +1,21 @@
+{
+  "topic": "생성형 AI의 전력 소비",
+  "message": "질문 한 번은 작아져도, 데이터센터 전력은 5년 새 약 2배로 는다",
+  "factcheck": "✅ 3 · ⚠️ 3(수정함: 핵심 메시지, 4장, 5장) · ❌ 0 · ➖ 3(사실 주장 없음)",
+  "cards": [
+    {"no": 1, "role": "표지", "headline": "작아진 한 번, 커지는 합계", "body": "숫자로 보는 생성형 AI의 전력 소비", "sources": []},
+    {"no": 2, "role": "훅", "headline": "AI에 묻는 질문 하나", "body": "매일 수없이 묻는 그 질문, 전기는 얼마나 쓸까? 그리고 모두 합치면 얼마나 될까?", "sources": []},
+    {"no": 3, "role": "본문", "headline": "한 번은 아주 작다", "body": "구글 Gemini 짧은 질문 1회의 중앙값(2025년 5월). TV를 9초 안 되게 보는 정도다. 회사 자체 발표다.", "highlight": "0.24Wh", "sources": ["출처4"]},
+    {"no": 4, "role": "본문", "headline": "길게 물으면 달라진다", "body": "긴 문서(약 10만 토큰)를 넣으면 GPT-4o 질문 1회에 약 40Wh로 추정된다(Epoch AI, 2025년 2월).", "highlight": "약 40Wh", "sources": ["출처6"]},
+    {"no": 5, "role": "본문", "headline": "데이터센터 전력 거의 2배", "body": "전 세계 데이터센터 전력은 2025년 약 485TWh에서 2030년 약 950TWh로 늘 전망이다(IEA, 2026년).", "highlight": "485 → 950TWh", "sources": ["출처2"]},
+    {"no": 6, "role": "본문", "headline": "빅테크 배출도 늘었다", "body": "마이크로소프트 총배출은 FY2025에 1년 만에 25% 늘었다. 회사는 데이터센터 확장을 주된 원인으로 꼽았다.", "highlight": "+25%", "sources": ["출처9"]},
+    {"no": 7, "role": "정리", "headline": "효율보다 빠른 수요", "body": "질문 1회 에너지는 1년 새 33분의 1로 줄었다(구글). 그래도 쓰는 양이 늘어 전체 전력은 커진다.", "highlight": "1/33", "sources": ["출처4", "출처2"]},
+    {"no": 8, "role": "마무리", "headline": "필요할 때, 짧고 분명하게", "body": "작은 한 번이 모여 큰 합계가 된다. 숫자를 알고 쓰면 쓰는 방식이 달라진다.", "sources": ["출처2", "출처4", "출처6", "출처9"]}
+  ],
+  "sources": [
+    {"id": "출처2", "title": "AI's energy appetite is outpacing deployment of AI-based climate solutions: IEA", "publisher": "Eco-Business (IEA 인용)", "date": "2026-05-11", "url": "https://www.eco-business.com/ms/news/ais-energy-appetite-is-outpacing-deployment-of-ai-based-climate-solutions-iea/"},
+    {"id": "출처4", "title": "Measuring the environmental impact of AI inference", "publisher": "Google Cloud Blog", "date": "2025-08-22", "url": "https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"},
+    {"id": "출처6", "title": "How much energy does ChatGPT use?", "publisher": "Epoch AI", "date": "2025-02-07", "url": "https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use"},
+    {"id": "출처9", "title": "Responsibly building the AI future", "publisher": "Microsoft On the Issues", "date": "2026-07-09", "url": "https://blogs.microsoft.com/on-the-issues/2026/07/09/responsibly-building-the-ai-future/"}
+  ]
+}

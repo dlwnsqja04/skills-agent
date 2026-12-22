@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>생성형 AI의 전력 소비 — 카드뉴스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 디자인 방향: 밤의 전력망 — 짙은 남색 바탕, 전류처럼 빛나는 전기 노랑, 회로 격자 */
+  :root {
+    --bg: #0B1120;
+    --bg2: #111A2E;
+    --volt: #FFD23F;     /* 주색: 전기 노랑 */
+    --cyan: #5CE1E6;     /* 보조색: 회로 시안 */
+    --ink: #F4F6FB;
+    --mute: #A9B4CC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #222; display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0; }
+
+  .card {
+    width: 1080px; height: 1350px; box-sizing: border-box; overflow: hidden; position: relative;
+    padding: 96px;
+    background:
+      radial-gradient(900px 700px at 85% 10%, rgba(255,210,63,.10), transparent 60%),
+      linear-gradient(180deg, var(--bg2), var(--bg));
+    color: var(--ink);
+    font-family: "Noto Sans KR", sans-serif;
+    display: flex; flex-direction: column;
+  }
+  /* 회로 격자 */
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(92,225,230,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(92,225,230,.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .card > * { position: relative; }
+
+  .top { display: flex; justify-content: space-between; align-items: center;
+         font-size: 26px; font-weight: 700; letter-spacing: .12em; color: var(--mute); }
+  .top .tag { display: flex; align-items: center; gap: 14px; }
+  .top .tag i { width: 16px; height: 16px; border-radius: 50%; background: var(--volt);
+                box-shadow: 0 0 18px var(--volt); display: inline-block; }
+  .page { font-family: "Black Han Sans", sans-serif; letter-spacing: .06em; color: var(--volt); font-size: 30px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .kicker { font-size: 32px; font-weight: 700; color: var(--cyan); letter-spacing: .04em; margin-bottom: 28px; }
+  h2 { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 84px; line-height: 1.18;
+       margin: 0 0 40px; word-break: keep-all; }
+  .body { font-size: 40px; line-height: 1.6; color: var(--ink); opacity: .92; margin: 0; word-break: keep-all; }
+  .hl { font-family: "Black Han Sans", sans-serif; color: var(--volt); line-height: 1;
+        text-shadow: 0 0 40px rgba(255,210,63,.35); margin-bottom: 48px; white-space: nowrap; }
+  .hl small { font-size: .42em; margin-left: 12px; color: var(--volt); }
+
+  .foot { font-size: 24px; color: var(--mute); border-top: 2px solid rgba(169,180,204,.25); padding-top: 26px;
+          display: flex; justify-content: space-between; gap: 24px; }
+
+  /* 전류 선 */
+  .wire { height: 6px; width: 180px; background: linear-gradient(90deg, var(--volt), var(--cyan));
+          border-radius: 3px; box-shadow: 0 0 20px rgba(255,210,63,.6); margin-bottom: 44px; }
+
+  /* 1장: 표지 */
+  .c1 { background:
+      radial-gradient(800px 800px at 70% 38%, rgba(255,210,63,.22), transparent 62%),
+      linear-gradient(180deg, #0E1730, #070B16); }
+  .c1 .bolt { position: absolute; right: 90px; top: 130px; width: 440px; opacity: .95;
+              filter: drop-shadow(0 0 50px rgba(255,210,63,.55)); }
+  .c1 .main { justify-content: flex-end; padding-bottom: 40px; }
+  .c1 h2 { font-size: 128px; line-height: 1.1; margin-bottom: 44px; }
+  .c1 h2 em { font-style: normal; color: var(--volt); }
+  .c1 .body { font-size: 44px; color: var(--cyan); font-weight: 700; }
+
+  /* 2장: 훅 — 말풍선 */
+  .bubble { display: inline-flex; align-items: center; gap: 22px; align-self: flex-start;
+            background: rgba(92,225,230,.12); border: 3px solid var(--cyan); border-radius: 48px 48px 48px 8px;
+            padding: 30px 44px; font-size: 40px; font-weight: 700; margin-bottom: 64px; color: var(--ink); }
+  .bubble .q { font-family: "Black Han Sans", sans-serif; color: var(--volt); font-size: 60px; line-height: 1; }
+
+  /* 3·4장: 크기 비교 점 */
+  .meter { display: flex; align-items: center; gap: 28px; margin-bottom: 56px; font-size: 26px; color: var(--mute); }
+  .dot { border-radius: 50%; background: var(--volt); box-shadow: 0 0 30px rgba(255,210,63,.7); flex: none; }
+
+  /* 5장: 막대 비교 */
+  .bars { display: flex; flex-direction: column; gap: 30px; margin-bottom: 60px; }
+  .bar-row { display: flex; align-items: center; gap: 28px; }
+  .bar-row .yr { width: 130px; font-family: "Black Han Sans", sans-serif; font-size: 44px; color: var(--mute); }
+  .bar { height: 110px; border-radius: 10px; display: flex; align-items: center; padding-left: 28px;
+         font-family: "Black Han Sans", sans-serif; font-size: 64px; color: var(--bg); }
+  .bar.a { width: 360px; background: var(--cyan); }
+  .bar.b { width: 704px; background: var(--volt); box-shadow: 0 0 40px rgba(255,210,63,.45); }
+  .unit { font-size: 30px; color: var(--mute); margin: -20px 0 40px; }
+
+  /* 7장: 핵심 메시지 — 노랑 반전 */
+  .c7 { background: var(--volt); color: var(--bg); }
+  .c7::before { background-image:
+      linear-gradient(rgba(11,17,32,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11,17,32,.07) 1px, transparent 1px); }
+  .c7 .top, .c7 .page { color: var(--bg); }
+  .c7 .top .tag i { background: var(--bg); box-shadow: none; }
+  .c7 .kicker { color: var(--bg); opacity: .75; }
+  .c7 .msg { font-family: "Black Han Sans", sans-serif; font-size: 100px; line-height: 1.2; margin: 0 0 56px;
+             word-break: keep-all; }
+  .c7 .msg span { background: var(--bg); color: var(--volt); padding: 0 16px; border-radius: 8px;
+                  box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .c7 .body { color: var(--bg); font-weight: 500; }
+  .c7 .chip { display: inline-flex; align-items: baseline; gap: 16px; align-self: flex-start;
+              background: var(--bg); color: var(--volt); padding: 18px 32px; border-radius: 16px; margin-bottom: 48px;
+              font-size: 32px; font-weight: 700; }
+  .c7 .chip b { font-family: "Black Han Sans", sans-serif; font-size: 64px; font-weight: 400; }
+  .c7 .foot { color: var(--bg); border-color: rgba(11,17,32,.3); }
+
+  /* 8장: 마무리 + 출처 */
+  .c8 .main { justify-content: flex-start; padding-top: 110px; }
+  .c8 h2 { font-size: 92px; }
+  .src { margin-top: auto; font-size: 24px; line-height: 1.65; color: var(--mute); }
+  .src b { color: var(--ink); font-size: 26px; display: block; margin-bottom: 10px; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="card c1" data-card="1">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">01/08</span></div>
+  <svg class="bolt" viewBox="0 0 200 300" aria-hidden="true">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB800"/></linearGradient></defs>
+    <path d="M120 0 L20 170 L90 170 L60 300 L180 110 L105 110 L150 0 Z" fill="url(#g1)"/>
+  </svg>
+  <div class="main">
+    <h2>작아진 한 번,<br><em>커지는 합계</em></h2>
+    <p class="body">숫자로 보는 생성형 AI의 전력 소비</p>
+  </div>
+</section>
+
+<!-- 2. 훅 -->
+<section class="card" data-card="2">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">02/08</span></div>
+  <div class="main">
+    <div class="bubble"><span class="q">?</span>이 문장 좀 요약해 줘</div>
+    <div class="wire"></div>
+    <h2>AI에 묻는<br>질문 하나</h2>
+    <p class="body">매일 수없이 묻는 그 질문, 전기는 얼마나 쓸까? 그리고 모두 합치면 얼마나 될까?</p>
+  </div>
+</section>
+
+<!-- 3. 본문: 0.24Wh -->
+<section class="card" data-card="3">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">03/08</span></div>
+  <div class="main">
+    <div class="kicker">짧은 질문 1회</div>
+    <div class="hl" style="font-size:230px">0.24<small>Wh</small></div>
+    <div class="meter"><span class="dot" style="width:24px;height:24px"></span>짧은 텍스트 질문 기준</div>
+    <h2>한 번은 아주 작다</h2>
+    <p class="body">구글 Gemini 짧은 질문 1회의 중앙값(2025년 5월). TV를 9초 안 되게 보는 정도다. 회사 자체 발표다.</p>
+  </div>
+  <div class="foot"><span>출처: Google Cloud Blog, 2025.08</span><span>중앙값 · 외부 검증 없음</span></div>
+</section>
+
+<!-- 4. 본문: 40Wh -->
+<section class="card" data-card="4">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">04/08</span></div>
+  <div class="main">
+    <div class="kicker">긴 문서를 넣은 질문 1회</div>
+    <div class="hl" style="font-size:230px"><small style="margin:0 14px 0 0">약</small>40<small>Wh</small></div>
+    <div class="meter"><span class="dot" style="width:120px;height:120px"></span>입력이 길수록 전력도 커진다</div>
+    <h2>길게 물으면 달라진다</h2>
+    <p class="body">긴 문서(약 10만 토큰)를 넣으면 GPT-4o 질문 1회에 약 40Wh로 추정된다(Epoch AI, 2025년 2월).</p>
+  </div>
+  <div class="foot"><span>출처: Epoch AI, 2025.02</span><span>토큰 = AI가 글을 나누는 단위</span></div>
+</section>
+
+<!-- 5. 본문: 485 → 950TWh -->
+<section class="card" data-card="5">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">05/08</span></div>
+  <div class="main">
+    <div class="kicker">전 세계 데이터센터 전력 소비</div>
+    <div class="bars">
+      <div class="bar-row"><span class="yr">2025</span><div class="bar a">485</div></div>
+      <div class="bar-row"><span class="yr">2030</span><div class="bar b">950</div></div>
+    </div>
+    <div class="unit">단위: TWh(테라와트시) · 2030년은 전망치</div>
+    <h2>데이터센터 전력<br>거의 2배</h2>
+    <p class="body">전 세계 데이터센터 전력은 2025년 약 485TWh에서 2030년 약 950TWh로 늘 전망이다(IEA, 2026년).</p>
+  </div>
+  <div class="foot"><span>출처: Eco-Business(IEA 인용), 2026.05</span><span>IEA 2026 업데이트</span></div>
+</section>
+
+<!-- 6. 본문: +25% -->
+<section class="card" data-card="6">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">06/08</span></div>
+  <div class="main">
+    <div class="kicker">마이크로소프트 총배출, 1년 만에</div>
+    <div class="hl" style="font-size:300px">+25<small>%</small></div>
+    <div class="wire"></div>
+    <h2>빅테크 배출도 늘었다</h2>
+    <p class="body">마이크로소프트 총배출은 FY2025에 1년 만에 25% 늘었다. 회사는 데이터센터 확장을 주된 원인으로 꼽았다.</p>
+  </div>
+  <div class="foot"><span>출처: Microsoft On the Issues, 2026.07</span><span>FY = 회계연도</span></div>
+</section>
+
+<!-- 7. 정리: 핵심 메시지 -->
+<section class="card c7" data-card="7">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">07/08</span></div>
+  <div class="main">
+    <div class="kicker">효율보다 빠른 수요</div>
+    <p class="msg">질문 한 번은 작아져도, <span>데이터센터 전력은 5년 새 약 2배</span>로 는다</p>
+    <div class="chip"><b>1/33</b>1년 새 줄어든 질문 1회 에너지(구글)</div>
+    <p class="body">질문 1회 에너지는 1년 새 33분의 1로 줄었다(구글). 그래도 쓰는 양이 늘어 전체 전력은 커진다.</p>
+  </div>
+  <div class="foot"><span>출처: Google Cloud Blog 2025.08 · Eco-Business(IEA) 2026.05</span></div>
+</section>
+
+<!-- 8. 마무리 + 출처 -->
+<section class="card c8" data-card="8">
+  <div class="top"><span class="tag"><i></i>GEN AI × POWER</span><span class="page">08/08</span></div>
+  <div class="main">
+    <div class="wire"></div>
+    <h2>필요할 때,<br>짧고 분명하게</h2>
+    <p class="body">작은 한 번이 모여 큰 합계가 된다. 숫자를 알고 쓰면 쓰는 방식이 달라진다.</p>
+    <div class="src">
+      <b>출처</b>
+      Eco-Business(IEA 「Key Questions on Energy and AI」 인용), 2026.05.11<br>
+      Google Cloud Blog, 「Measuring the environmental impact of AI inference」, 2025.08.22<br>
+      Epoch AI, 「How much energy does ChatGPT use?」, 2025.02.07<br>
+      Microsoft On the Issues, 「Responsibly building the AI future」, 2026.07.09
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

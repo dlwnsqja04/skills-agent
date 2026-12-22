@@ -1,0 +1,5 @@
+.env
+__pycache__/
+.DS_Store
+# 렌더링 중 생기는 임시 파일
+.render-*.html
