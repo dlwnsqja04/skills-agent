@@ -122,3 +122,12 @@ jobs:
             report="검토 보고서를 가져오지 못했습니다. 'Claude로 검토' 단계 로그를 확인하세요."
           fi
           printf '%s\n' "$report" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$report" > skill-review-report.md
+
+      - name: 검토 보고서를 파일로 저장 (Artifacts에서 내려받기)
+        if: always() && steps.review.outputs.execution_file != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-review-report
+          path: skill-review-report.md
+          retention-days: 30
