@@ -104,16 +104,21 @@ jobs:
             - 외부로 메시지를 보내는 스크립트(텔레그램 전송 등)는 실행하지 않는다.
             - 샘플 실행 결과물은 /tmp 아래에 만든다.
             - 보고서는 한국어 마크다운으로, skill-reviewer.md의 보고서 형식을 따른다.
-            - 최종 보고서 전체를 report 필드에 넣는다.
+            - 마지막 답변으로 최종 보고서 전체만 출력한다(앞뒤 인사말 없이).
           claude_args: |
             --agent skill-reviewer
             --model claude-sonnet-5-5
             --max-turns 40
             --allowedTools "Read,Glob,Grep,Write(/tmp/**),Bash(ls *),Bash(cat *),Bash(git diff *),Bash(git log *),Bash(git check-ignore *),Bash(python3 -m py_compile *),Bash(python3 .claude/skills/*),Bash(bash -n *),Bash(node --check *)"
-            --json-schema '{"type":"object","properties":{"report":{"type":"string"}},"required":["report"]}'
 
       - name: 검토 보고서를 Summary에 기록
-        if: always() && steps.review.outputs.structured_output != ''
+        if: always() && steps.review.outputs.execution_file != ''
         env:
-          RESULT: ${{ steps.review.outputs.structured_output }}
-        run: jq -r '.report' <<< "$RESULT" >> "$GITHUB_STEP_SUMMARY"
+          EXEC_FILE: ${{ steps.review.outputs.execution_file }}
+        run: |
+          # 실행 기록에서 Claude의 최종 답변(보고서)을 꺼낸다
+          report=$(jq -r '[.[] | select(.type == "result")] | last | .result // empty' "$EXEC_FILE")
+          if [ -z "$report" ]; then
+            report="검토 보고서를 가져오지 못했습니다. 'Claude로 검토' 단계 로그를 확인하세요."
+          fi
+          printf '%s\n' "$report" >> "$GITHUB_STEP_SUMMARY"
