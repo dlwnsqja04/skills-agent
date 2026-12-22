@@ -1,0 +1,43 @@
+# 이슈·PR 본문이나 댓글에 @claude 라고 쓰면 Claude가 응답한다.
+# - 질문에 답하거나, 요청하면 코드를 고쳐 브랜치/커밋을 만든다.
+# - 저장소 쓰기 권한이 있는 사람이 부를 때만 동작한다 (액션이 자동으로 확인).
+# 필요한 것: Claude GitHub 앱 설치(https://github.com/apps/claude) + CLAUDE_CODE_OAUTH_TOKEN 시크릿
+
+name: Claude (@claude 멘션)
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened, assigned]
+
+jobs:
+  claude:
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 30
