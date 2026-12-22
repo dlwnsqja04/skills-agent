@@ -8,7 +8,9 @@ name: 카드뉴스 주문 처리
 
 on:
   issues:
-    types: [opened, labeled]
+    # 양식으로 이슈를 만들면 라벨이 붙으면서 labeled 이벤트가 생긴다.
+    # opened까지 받으면 같은 주문이 두 번 실행되므로 labeled 하나만 받는다.
+    types: [labeled]
 
 permissions:
   contents: write
@@ -21,8 +23,7 @@ concurrency:
 jobs:
   make:
     if: |
-      contains(github.event.issue.labels.*.name, 'cardnews') &&
-      (github.event.action == 'opened' || github.event.label.name == 'cardnews') &&
+      github.event.label.name == 'cardnews' &&
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
     runs-on: ubuntu-latest
     timeout-minutes: 40
