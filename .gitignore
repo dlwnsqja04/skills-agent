@@ -1,0 +1,9 @@
+# 비밀 정보 (텔레그램 토큰 등)
+.env
+.env.*
+!.env.example
+
+# 부산물
+__pycache__/
+*.pyc
+.DS_Store
