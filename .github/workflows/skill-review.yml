@@ -86,6 +86,8 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Claude GitHub 앱을 설치하지 않아도 되도록 기본 GITHUB_TOKEN을 쓴다 (읽기 전용 검토라 충분)
+          github_token: ${{ github.token }}
           prompt: |
             이 저장소의 Claude Code 스킬·서브에이전트를 검토해 줘.
 
