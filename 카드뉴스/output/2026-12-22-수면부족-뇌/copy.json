@@ -1,0 +1,22 @@
+{
+  "topic": "수면 부족이 뇌에 미치는 영향",
+  "message": "잠은 뇌가 일하는 시간이다",
+  "factcheck": "✅ 3 · ⚠️ 5(수정함) · ❌ 0",
+  "cards": [
+    {"no": 1, "role": "표지", "headline": "잠을 줄이면\n뇌에 흔적이 남는다", "body": "수면 부족이 뇌에 남기는 흔적, 대학생을 위한 정리", "sources": []},
+    {"no": 2, "role": "훅", "headline": "하루 6.5시간,\n충분할까?", "body": "미국 대학 1학년 평균 수면은 약 6.5시간. 성인 권고인 7시간에 못 미칩니다.", "highlight": "6.5시간", "sources": ["출처1", "출처2"]},
+    {"no": 3, "role": "본문", "headline": "잠이 1시간 짧을수록\n학점도 낮은 경향", "body": "수면이 1시간 줄 때마다 학기말 GPA가 평균 0.07점 낮은 것과 연관됐습니다.", "highlight": "-0.07점", "sources": ["출처2"]},
+    {"no": 4, "role": "본문", "headline": "밤샘 뒤엔\n기억이 줄어든다", "body": "36시간 깨어 있던 참가자는 이틀 뒤 사진을 19% 적게 기억했습니다.", "highlight": "19%", "sources": ["출처3"]},
+    {"no": 5, "role": "본문", "headline": "감정 반응이\n더 커진다", "body": "35시간 깨어 있으면 불쾌한 이미지에 대한 편도체 반응이 60% 넘게 컸습니다.", "highlight": "60%+", "sources": ["출처5"]},
+    {"no": 6, "role": "본문", "headline": "하룻밤 새\n뇌 속 단백질이 늘었다", "body": "하룻밤 못 잔 뒤 해마·시상 등 일부 부위에서 베타 아밀로이드가 약 5% 늘었습니다.", "highlight": "약 5%", "sources": ["출처6"]},
+    {"no": 7, "role": "정리", "headline": "잠은 뇌가\n일하는 시간", "body": "잠이 부족하면 기억을 저장하고 감정을 다스리는 힘이 떨어진다는 연구들이 있습니다.", "sources": ["출처3", "출처5"]},
+    {"no": 8, "role": "마무리", "headline": "오늘 밤,\n한 시간만 일찍", "body": "성인 권고는 하루 7시간 이상. 불을 한 시간만 먼저 꺼 보세요.", "sources": ["출처1"]}
+  ],
+  "sources": [
+    {"id": "출처1", "title": "FastStats: Sleep in Adults", "publisher": "CDC", "date": "2022년 데이터", "url": "https://www.cdc.gov/sleep/data-and-statistics/adults.html"},
+    {"id": "출처2", "title": "Nightly Sleep Is Key to Student Success", "publisher": "Carnegie Mellon University", "date": "2023-02-13", "url": "https://www.cmu.edu/dietrich/news/news-stories/2023/creswell-sleep"},
+    {"id": "출처3", "title": "Students: it's time to ditch the pre-exam all-nighter", "publisher": "British Psychological Society", "date": "2007-02-13", "url": "https://www.bps.org.uk/research-digest/students-its-time-ditch-pre-exam-all-nighter"},
+    {"id": "출처5", "title": "Sleep loss and emotion", "publisher": "UC Berkeley", "date": "2007-10-22", "url": "https://newsarchive.berkeley.edu/news/media/releases/2007/10/22_sleeploss.shtml"},
+    {"id": "출처6", "title": "β-Amyloid accumulation in the human brain after one night of sleep deprivation", "publisher": "PNAS", "date": "2018-04", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5924922"}
+  ]
+}
